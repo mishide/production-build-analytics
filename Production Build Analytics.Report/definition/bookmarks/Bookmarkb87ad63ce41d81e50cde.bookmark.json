@@ -1,0 +1,120 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Clear Timeline Filter",
+  "name": "Bookmarkb87ad63ce41d81e50cde",
+  "options": {
+    "targetVisualNames": [
+      "06d92d8e9be85f17d1eb"
+    ]
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "ReportSection1e7770cde649fe13437a",
+    "sections": {
+      "ReportSection1e7770cde649fe13437a": {
+        "filters": {
+          "byExpr": [
+            {
+              "name": "Filter2a30869c0ef92410f5a8",
+              "type": "Categorical",
+              "expression": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Master Tracking"
+                    }
+                  },
+                  "Property": "Unit #"
+                }
+              },
+              "howCreated": 5
+            },
+            {
+              "name": "Filter1659b3bfb15923bcee0e",
+              "type": "Categorical",
+              "expression": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Master Tracking"
+                    }
+                  },
+                  "Property": "Unit #"
+                }
+              },
+              "howCreated": 1
+            }
+          ],
+          "byTransientState": [
+            {
+              "name": "transientFilter",
+              "type": "Categorical",
+              "expression": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Master Tracking"
+                    }
+                  },
+                  "Property": "Delivery Status"
+                }
+              },
+              "howCreated": 5,
+              "isTransient": true
+            },
+            {
+              "name": "transientFilter1",
+              "type": "Categorical",
+              "expression": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Master Tracking"
+                    }
+                  },
+                  "Property": "#"
+                }
+              },
+              "howCreated": 5,
+              "isTransient": true
+            },
+            {
+              "name": "transientFilter2",
+              "type": "Categorical",
+              "expression": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Master Tracking"
+                    }
+                  },
+                  "Property": "Delivery Status"
+                }
+              },
+              "howCreated": 5,
+              "isTransient": true
+            }
+          ]
+        },
+        "visualContainers": {}
+      }
+    },
+    "objects": {
+      "merge": {
+        "outspacePane": [
+          {
+            "properties": {
+              "expanded": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
