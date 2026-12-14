@@ -1,0 +1,7 @@
+expression DataFolder = "C:\Users\mide\Documents\ProductionAnalytics\production-build-analytics_repo\production-build-analytics\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d721f13c-9303-439c-bc2b-7e1cb782c19f
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,152 @@
+table '_Static Rollup Build'
+	lineageTag: 9ebc09d4-eebb-47bb-b4cb-d324b2218675
+
+	measure '_STotal per Unit' =
+			
+			var a= AVERAGE([Actual Drive Away])
+			var b = AVERAGE([Dispatched from Factory])
+			var c = AVERAGE([Arrived at Dealer])
+			var d = AVERAGE([Body Start])
+			var e = AVERAGE([Days Body Finish])
+			var f = AVERAGE([Ready for Pickup])
+			var g = AVERAGE([Factory Build])
+			return a+b+c+d+e+f+g
+		lineageTag: 00e8640b-fed8-4186-a68e-9a0a29817848
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Unit
+		lineageTag: 809e218b-b4b8-4145-be96-c21c66dd7ebd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Unit]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Factory Start Date'
+		formatString: General Date
+		lineageTag: dab1c64c-808c-47fb-933e-4255c69aaf7f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Factory Start Date]
+
+		variation Variation
+			isDefault
+			relationship: 51152d8e-42ea-40bd-bf1b-308fca567461
+			defaultHierarchy: LocalDateTable_605387cd-5b04-4042-aabd-94132f4b14de.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		lineageTag: e074aded-98ef-4724-9df7-c200389f14f7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Status]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Factory Build'
+		formatString: 0
+		lineageTag: ad77db61-dd8a-4b11-8d9a-341d9de35088
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Factory Build]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dispatched from Factory'
+		formatString: 0
+		lineageTag: c2d0137a-955f-4be3-9e9a-653b9ffc897d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Dispatched from Factory]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Arrived at Dealer'
+		formatString: 0
+		lineageTag: 0bee3674-b31b-4ce3-a846-f5aafb4485b0
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Arrived at Dealer]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Body Start'
+		formatString: 0
+		lineageTag: 2140457d-1680-4f12-8ffe-0e06075b74ba
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Body Start]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Days Body Finish'
+		formatString: 0
+		lineageTag: fcf84879-b87b-42cc-8971-2c0705f49dc0
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Days Body Finish]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ready for Pickup'
+		formatString: 0
+		lineageTag: d3effb7f-d464-4e3b-8adf-067faa3de8a7
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Ready for Pickup]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual Drive Away'
+		formatString: 0
+		lineageTag: 0afde84a-59d0-4fea-994f-7e723bebe45d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Actual Drive Away]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Final Delivery'
+		formatString: 0
+		lineageTag: 3c7228dc-eb5a-4f7f-8863-6af8854196c0
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Final Delivery]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Build Days'
+		formatString: 0
+		lineageTag: 09db6d60-a7e2-44b4-afdf-748cac5b67e9
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Total Build Days]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '_Static Rollup Build' = calculated
+		mode: import
+		source =
+				
+				CALCULATETABLE(
+				    SELECTCOLUMNS(
+				            'Master Tracking'
+				        ,"Unit", 'Master Tracking'[Unit #]
+				        ,"Factory Start Date",'Master Tracking'[Factory Start Week ].[Date]
+				        ,"Status", 'Master Tracking'[Delivery Status]
+				        ,"Factory Build", DATEDIFF('Master Tracking'[Factory Start Week ].[Date],'Master Tracking'[Released from Factory ].[Date],DAY)
+				        ,"Dispatched from Factory", DATEDIFF('Master Tracking'[Released from Factory ].[Date],'Master Tracking'[Dispatched from Factory].[Date],DAY)
+				        ,"Arrived at Dealer", DATEDIFF('Master Tracking'[Dispatched from Factory].[Date],'Master Tracking'[Arrived at Local Dealer ].[Date],DAY)
+				     --   ,"Released to BodyShop", DATEDIFF('Master Tracking'[Arrived at Local Dealer ].[Date],'Master Tracking'[Date Released to Body Shop Vendor ].[Date],DAY)
+				        ,"Body Start", DATEDIFF('Master Tracking'[Arrived at Local Dealer ].[Date],'Master Tracking'[Actual Body Start Date].[Date],DAY)
+				        ,"Days Body Finish", DATEDIFF('Master Tracking'[Actual Body Start Date].[Date],'Master Tracking'[Actual Body Finish Date ].[Date],DAY)
+				        ,"Ready for Pickup", DATEDIFF('Master Tracking'[Actual Body Finish Date ].[Date],'Master Tracking'[Ready for Pick-Up].[Date],DAY)
+				        ,"Actual Drive Away", DATEDIFF('Master Tracking'[Ready for Pick-Up].[Date],'Master Tracking'[Actual Drive Away Pick-Up Date ].[Date],DAY)
+				        ,"Final Delivery", DATEDIFF('Master Tracking'[Actual Drive Away Pick-Up Date ].[Date],'Master Tracking'[Final Delivery Date ].[Date],DAY)
+				        ,"Total Build Days", DATEDIFF( 'Master Tracking'[Factory Start Week ].[Date],'Master Tracking'[Actual Drive Away Pick-Up Date ].[Date],DAY)
+				    ))
+
+	annotation PBI_Id = bf1df123e71b4f198e700f9cb780830f
+

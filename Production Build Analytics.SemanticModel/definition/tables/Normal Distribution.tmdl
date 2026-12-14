@@ -1,0 +1,33 @@
+table 'Normal Distribution'
+	lineageTag: 37209937-5f63-4b45-bc28-b4da4aebbaa3
+
+	measure f(x) = EXP((VALUES('Normal Distribution'[X])-'Master Tracking'[_B_Mean_startDate])^2/(2*'Master Tracking'[_B_StdDev_startDate]^2)*-1)/(SQRT(2*pi())*'Master Tracking'[_B_StdDev_startDate])
+		formatString: 0.000000000
+		lineageTag: 11ee3037-6122-4f29-9104-8ce74c8c947a
+
+	column X
+		formatString: 0
+		lineageTag: b706f928-0b55-40a4-9fc2-c4dfcb391c46
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [X]
+
+		annotation SummarizationSetBy = Automatic
+
+	column z = ('Normal Distribution'[x]-[_B_Mean_startDate]/[_B_StdDev_startDate])
+		formatString: 0.000000000
+		lineageTag: e22bfd6e-a02f-4a8b-9490-1d37d516f812
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Normal Distribution' = calculated
+		mode: import
+		source =
+				
+				var minvalue = FLOOR([_B_X-3a],1)
+				VAR MAXVALUE = CEILING([_B_X+3a],1)
+				return SELECTCOLUMNS(CALENDAR(minvalue,MAXVALUE),"X",int([Date]))
+
+	annotation PBI_Id = ff86aec7f1ab4ac699c79968110145fa
+

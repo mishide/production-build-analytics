@@ -1,0 +1,146 @@
+relationship 4cad5d5c-c922-43b9-b008-495722648b90
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Released from Factory '
+	toColumn: LocalDateTable_8610b388-3753-4c67-9b88-13f788ec5bce.Date
+
+relationship a39d5bac-5aa8-45fe-b858-caf7606963be
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Arrived at Local Dealer '
+	toColumn: LocalDateTable_0e4cd72f-35b0-4f1d-9023-9b83357af16a.Date
+
+relationship 40a7ebcf-7fbb-4801-bad3-1e5992bddcb2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Estimated Body Start Date'
+	toColumn: LocalDateTable_594a1b5b-f064-4aa7-88f8-f1737a144d85.Date
+
+relationship a156a893-c47f-44bb-a369-bffae207fb35
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Actual Body Start Date'
+	toColumn: LocalDateTable_57af91ff-7556-4eab-96f6-9cf6e074b152.Date
+
+relationship e96f027c-29bb-4946-bdc4-a9b71a78658f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Actual Body Finish Date '
+	toColumn: LocalDateTable_2f695556-b8e4-44ee-8bb5-9ff8db3be9c8.Date
+
+relationship 128df2f7-946c-4e2d-9418-57df09795fba
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Ready for Pick-Up'
+	toColumn: LocalDateTable_c74c0515-ed8d-4af4-8b7b-01fdf2f8328f.Date
+
+relationship fbe785dc-003e-4226-8949-6a1f94422baa
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Apply for Title & Reg'
+	toColumn: LocalDateTable_a05aa1fd-f648-4965-a42e-018ff41c53f9.Date
+
+relationship 68510d20-b6f8-422d-b7c2-15d18f4d43b1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Receive Plate & Registration '
+	toColumn: LocalDateTable_5a4af365-2430-401f-9ad1-fe9ab95d34fc.Date
+
+relationship 1eb9a02d-589e-4d84-8858-f00793270c40
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Date Schedule Signed '
+	toColumn: LocalDateTable_adf5ceb7-bc22-4a5b-b5d2-43cc24af0ce2.Date
+
+relationship a086d90b-f70c-4553-b6a6-f1d20e1f5f36
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Date COA Signed '
+	toColumn: LocalDateTable_5fb0cca6-525a-47f7-bb31-3994e6f88940.Date
+
+relationship b2a11fc5-8223-4b68-8639-e31c2ba3ea86
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Drive Away Estimated Pick-Up Date '
+	toColumn: LocalDateTable_528fdeaf-059b-4f0d-ab3f-4d6c2b7f2521.Date
+
+relationship 866efa39-211f-4d41-a3dd-54650e1b1b44
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Actual Drive Away Pick-Up Date '
+	toColumn: LocalDateTable_189a07eb-98a3-4443-a788-a891090a6c04.Date
+
+relationship 70e142ed-18b5-4322-aa02-5e7edc8f1207
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Final Delivery Date '
+	toColumn: LocalDateTable_64d56526-53f2-48e6-a3df-3bb001a1b585.Date
+
+relationship 067dfc83-893d-4f0a-a0c4-0e39c4fde679
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Estimated Body Finish Date '
+	toColumn: LocalDateTable_8893c849-e985-4e81-a301-a144f83ed645.Date
+
+relationship 8db8c56b-6a3a-4587-98d2-e2bb0b12520b
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: 'MT Calculations'.Unit
+	toColumn: 'Master Tracking'.'Unit #'
+
+relationship dbc6001e-dec0-4829-bfea-1519ebc47cdc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'MT Calculations'.FactoryStart
+	toColumn: LocalDateTable_34a9023c-11f2-4ab9-9878-bfcdfce606d3.Date
+
+relationship 5582398f-2d0d-4b69-ac18-70839961f2ed
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'MT Calculations'.'Body Start'
+	toColumn: LocalDateTable_1a4e32d8-913a-4964-b4f1-42bde1f7ed1d.Date
+
+relationship 5d080fb7-ece5-4b8e-a552-dec735dee393
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'MT Calculations'.'Body Finish'
+	toColumn: LocalDateTable_e4abb35f-7f4b-4709-95d3-9c7ae566bde3.Date
+
+relationship d977d02e-d0be-4523-a33a-ef460d3ccfe3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'MT Calculations'.'Final Delivery'
+	toColumn: LocalDateTable_1821bc62-78d4-4c97-9b07-436ce2a9cb58.Date
+
+relationship 02a727a7-9722-4199-bfed-001488e7216a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Estimated Delivery Date '
+	toColumn: LocalDateTable_b8caebad-95c9-45cb-a1b8-89605cc243ed.Date
+
+relationship 89cd55ce-9ca8-45a2-88c9-f948178bc642
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Factory Start Week '
+	toColumn: LocalDateTable_c5869518-918b-4ddc-9676-bf31335ce32f.Date
+
+relationship 754a2df4-8016-4f29-a149-91befcafa6c6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Calendar_build.Date
+	toColumn: LocalDateTable_eae20763-3438-4d82-873e-d801b7249982.Date
+
+relationship a443434d-5d06-4a34-a771-2b4381e84c6e
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: '_Rollup Build'.Unit
+	toColumn: 'Master Tracking'.'Unit #'
+
+relationship b306ef56-cf5d-424a-af62-f18e6682a9c4
+	fromColumn: '_Rollup Build'.'Factory Start Date'
+	toColumn: Calendar_build.Date
+
+relationship 6296c103-f5ea-43fe-aca0-dde11fa39c4f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: '_Rollup TOTAL AVG Build'.'Factory Start Date'
+	toColumn: LocalDateTable_90cdd694-22ba-49b6-bb00-5be9631dd585.Date
+
+relationship 51152d8e-42ea-40bd-bf1b-308fca567461
+	joinOnDateBehavior: datePartOnly
+	fromColumn: '_Static Rollup Build'.'Factory Start Date'
+	toColumn: LocalDateTable_605387cd-5b04-4042-aabd-94132f4b14de.Date
+
+relationship 62a895b2-ddce-4b33-bf23-9fdad03aed57
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Dispatched from Factory'
+	toColumn: LocalDateTable_291ee3c6-30ce-45ea-b5d3-e02d0561be25.Date
+
+relationship 3761daca-61d7-4bf0-b9ef-9b1f256cd8e7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Date Released'
+	toColumn: LocalDateTable_3f7970e0-9e78-48f1-99a2-5529b6f57c23.Date
+
+relationship 3a1e26a0-baf1-4701-934a-b23e202f9c48
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Master Tracking'.'Engine Build Date '
+	toColumn: LocalDateTable_9f7f1f06-7927-472c-b32f-df49c3edd5d0.Date
+

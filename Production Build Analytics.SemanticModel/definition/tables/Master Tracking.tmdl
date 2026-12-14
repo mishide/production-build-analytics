@@ -1,0 +1,594 @@
+table 'Master Tracking'
+	lineageTag: 8f98d5db-ca6c-45ef-86ea-3506f39c7267
+
+	measure _CountUnits = DISTINCTCOUNTNOBLANK('Master Tracking'[Unit #])
+		formatString: 0
+		lineageTag: 64151d36-1c2a-4ec5-9128-e20b1c67526d
+
+	measure _B_Mean_startDate = AVERAGEX(FILTER('Master Tracking', 'Master Tracking'[_Days between Act_Body_Start_Finish] <> BLANK()),'Master Tracking'[_Days between Act_Body_Start_Finish])
+		lineageTag: d251b96d-2875-473b-82a3-e6b7304dc511
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _B_StdDev_startDate = CALCULATE(STDEV.P('Master Tracking'[_Days between Act_Body_Start_Finish]), FILTER('Master Tracking','Master Tracking'[_Days between Act_Body_Start_Finish] <> BLANK()))
+		lineageTag: 9eef1b05-4289-45d7-947d-21d387bd20db
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _B_X-3a = [_B_Mean_startDate]-3*[_B_StdDev_startDate]
+		lineageTag: 936aeb74-6a75-4879-b194-9c34bd9ba45f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _B_X+3a = [_B_Mean_startDate]+3*[_B_StdDev_startDate]
+		lineageTag: 0b7881d9-0a3b-40b9-a2c4-b99e4e709ca7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Correlation Coefficient INV' =
+			
+			VAR Correlation_Table =
+			    FILTER (
+			        ADDCOLUMNS (
+			            VALUES ( 'Master Tracking'[Unit #] ),
+			            "Value_X", 'Master Tracking'[_nDays between_Body_Start_Finish],
+			            "Value_Y", [_nDays between_Start_Finish]
+			        ),
+			        AND (
+			            NOT ( ISBLANK ( [Value_X] ) ),
+			            NOT ( ISBLANK ( [Value_Y] ) )
+			        )
+			    )
+			VAR Count_Items =
+			    COUNTROWS ( Correlation_Table )
+			VAR Sum_X =
+			    SUMX ( Correlation_Table, [Value_X] )
+			VAR Sum_X2 =
+			    SUMX ( Correlation_Table, [Value_X] ^ 2 )
+			VAR Sum_Y =
+			    SUMX ( Correlation_Table, [Value_Y] )
+			VAR Sum_Y2 =
+			    SUMX ( Correlation_Table, [Value_Y] ^ 2 )
+			VAR Sum_XY =
+			    SUMX ( Correlation_Table, [Value_X] * [Value_Y] )
+			VAR Pearson_Numerator =
+			    Count_Items * Sum_XY - Sum_X * Sum_Y
+			VAR Pearson_Denominator_X =
+			    Count_Items * Sum_X2 - Sum_X ^ 2
+			VAR Pearson_Denominator_Y =
+			    Count_Items * Sum_Y2 - Sum_Y ^ 2
+			VAR Pearson_Denominator =
+			    SQRT ( Pearson_Denominator_X * Pearson_Denominator_Y )
+			RETURN
+			    DIVIDE ( Pearson_Numerator, Pearson_Denominator )
+		lineageTag: c8a990fb-5cb7-403b-a6d0-da5a4b6f03b6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '_nDays between_Start_Finish' = sum('Master Tracking'[_Days between_Start_Finish])
+		formatString: 0
+		lineageTag: 7f5a52f0-8b22-4014-a876-2ca0e0587c97
+
+	measure '_nDays between_Body_Start_Finish' = sum('Master Tracking'[_Days between Act_Body_Start_Finish])
+		formatString: 0
+		lineageTag: 67fd4189-f4a0-4137-8052-002681416ea4
+
+	measure _NoHoursDelayed = 24*[Correlation Coefficient INV]
+		lineageTag: 0fa6bb73-b163-478c-bffb-c8196e85d352
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _AVG_nDays_Body_Start2Finish = AVERAGE('Master Tracking'[_Days between Act_Body_Start_Finish])
+		lineageTag: 25c71ffc-2bda-4cd7-a463-be39635056c9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Median Body Days' = MEDIAN('Master Tracking'[_Days between Act_Body_Start_Finish])
+		lineageTag: a7a655c1-7b1e-4239-a2f4-f5ab50d82051
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '_Count Total' = DISTINCTCOUNTNOBLANK('Master Tracking'[Unit #])
+		formatString: 0
+		lineageTag: cc36397f-3ca5-480f-8428-95625dbb7b10
+
+	measure '_Count Current Build' = CALCULATE( DISTINCTCOUNTNOBLANK('Master Tracking'[Unit #]), FILTER('Master Tracking', 'Master Tracking'[Delivery Status] <> "5. Delivered"))
+		formatString: 0
+		lineageTag: bb89145d-2407-4d40-8757-ccd30d166da3
+
+	measure '_Count Completed Build' = DISTINCTCOUNTNOBLANK('Master Tracking'[Unit #])
+		formatString: 0
+		lineageTag: 9b1c77ac-b956-4076-bf76-8a67b425e74b
+
+	measure '_Count Not Released Build' = CALCULATE( DISTINCTCOUNTNOBLANK('Master Tracking'[Unit #]), FILTER('Master Tracking', 'Master Tracking'[Delivery Status] == "1. Not Yet Released"))
+		formatString: 0
+		lineageTag: 48121909-d068-406e-90be-f33c860e82b9
+
+	column _Delivery_Date_Unassigned = IF(ISBLANK('Master Tracking'[Final Delivery Date ]), "NOT ASSIGNED", "ASSIGNED")
+		lineageTag: f0256da8-65c5-4cdf-a245-a8799d6ca524
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column #
+		dataType: int64
+		formatString: 0
+		lineageTag: 518ff634-832c-4e9c-a816-4186e1848fce
+		summarizeBy: sum
+		sourceColumn: #
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Delivery Status'
+		dataType: string
+		lineageTag: fe99f16e-eace-43ec-9e9c-bca219fbbe88
+		summarizeBy: none
+		sourceColumn: Delivery Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit #'
+		dataType: string
+		lineageTag: f51d90cf-c68a-4577-8712-1142c828c494
+		summarizeBy: none
+		sourceColumn: Unit #
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Body Length/Type '
+		dataType: string
+		lineageTag: 5b42b222-e968-46d4-8755-5731075f3628
+		summarizeBy: none
+		sourceColumn: "Body Length/Type "
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Model Year '
+		dataType: int64
+		formatString: 0
+		lineageTag: 4f76bb79-5d94-42d4-946f-ec57f0a37bbf
+		summarizeBy: sum
+		sourceColumn: "Model Year "
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Engine Build Date '
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d644d2f0-3797-42c9-8b91-237599e4aa57
+		summarizeBy: none
+		sourceColumn: "Engine Build Date "
+
+		variation Variation
+			isDefault
+			relationship: 3a1e26a0-baf1-4701-934a-b23e202f9c48
+			defaultHierarchy: LocalDateTable_9f7f1f06-7927-472c-b32f-df49c3edd5d0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'CARB Compliant '
+		dataType: string
+		lineageTag: 50e18967-6d3c-4e50-9e0e-ddc4081f99aa
+		summarizeBy: none
+		sourceColumn: "CARB Compliant "
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Factory Start Week '
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 675ae69b-98d9-417b-a210-2d4cc2f6e663
+		summarizeBy: none
+		sourceColumn: "Factory Start Week "
+
+		variation Variation
+			isDefault
+			relationship: 89cd55ce-9ca8-45a2-88c9-f948178bc642
+			defaultHierarchy: LocalDateTable_c5869518-918b-4ddc-9676-bf31335ce32f.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Released from Factory '
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 4a632dd4-c68c-4ecc-9500-9978b59f5dda
+		summarizeBy: none
+		sourceColumn: "Released from Factory "
+
+		variation Variation
+			isDefault
+			relationship: 4cad5d5c-c922-43b9-b008-495722648b90
+			defaultHierarchy: LocalDateTable_8610b388-3753-4c67-9b88-13f788ec5bce.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Arrived at Local Dealer '
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 535948fa-3a81-47c7-a4e6-edbc7252caa5
+		summarizeBy: none
+		sourceColumn: "Arrived at Local Dealer "
+
+		variation Variation
+			isDefault
+			relationship: a39d5bac-5aa8-45fe-b858-caf7606963be
+			defaultHierarchy: LocalDateTable_0e4cd72f-35b0-4f1d-9023-9b83357af16a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Estimated Body Start Date'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 4108172e-f4d1-4bc4-a4e5-01b90ef9cb27
+		summarizeBy: none
+		sourceColumn: Estimated Body Start Date
+
+		variation Variation
+			isDefault
+			relationship: 40a7ebcf-7fbb-4801-bad3-1e5992bddcb2
+			defaultHierarchy: LocalDateTable_594a1b5b-f064-4aa7-88f8-f1737a144d85.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Estimated Body Finish Date '
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: e539d833-162c-4c52-b20f-84e51bd75112
+		summarizeBy: none
+		sourceColumn: "Estimated Body Finish Date "
+
+		variation Variation
+			isDefault
+			relationship: 067dfc83-893d-4f0a-a0c4-0e39c4fde679
+			defaultHierarchy: LocalDateTable_8893c849-e985-4e81-a301-a144f83ed645.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Actual Body Start Date'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 3c54f124-ad67-4ddb-836a-b924e8b2fa4b
+		summarizeBy: none
+		sourceColumn: Actual Body Start Date
+
+		variation Variation
+			isDefault
+			relationship: a156a893-c47f-44bb-a369-bffae207fb35
+			defaultHierarchy: LocalDateTable_57af91ff-7556-4eab-96f6-9cf6e074b152.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Actual Body Finish Date '
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 3cafb91a-834f-4b88-968a-da16b263c4d5
+		summarizeBy: none
+		sourceColumn: "Actual Body Finish Date "
+
+		variation Variation
+			isDefault
+			relationship: e96f027c-29bb-4946-bdc4-a9b71a78658f
+			defaultHierarchy: LocalDateTable_2f695556-b8e4-44ee-8bb5-9ff8db3be9c8.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Ready for Pick-Up'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 58df72c9-dc6c-4cbc-8506-4629faae4a1a
+		summarizeBy: none
+		sourceColumn: Ready for Pick-Up
+
+		variation Variation
+			isDefault
+			relationship: 128df2f7-946c-4e2d-9418-57df09795fba
+			defaultHierarchy: LocalDateTable_c74c0515-ed8d-4af4-8b7b-01fdf2f8328f.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Apply for Title & Reg'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 1a898eae-27f8-48da-83e8-524f2962ddd8
+		summarizeBy: none
+		sourceColumn: Apply for Title & Reg
+
+		variation Variation
+			isDefault
+			relationship: fbe785dc-003e-4226-8949-6a1f94422baa
+			defaultHierarchy: LocalDateTable_a05aa1fd-f648-4965-a42e-018ff41c53f9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Receive Plate & Registration '
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 4c5dfdce-ef67-43ca-ab48-c76a966aedcc
+		summarizeBy: none
+		sourceColumn: "Receive Plate & Registration "
+
+		variation Variation
+			isDefault
+			relationship: 68510d20-b6f8-422d-b7c2-15d18f4d43b1
+			defaultHierarchy: LocalDateTable_5a4af365-2430-401f-9ad1-fe9ab95d34fc.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Date Schedule Signed '
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 62a7d3d1-ba5c-4b36-ba50-470309208412
+		summarizeBy: none
+		sourceColumn: "Date Schedule Signed "
+
+		variation Variation
+			isDefault
+			relationship: 1eb9a02d-589e-4d84-8858-f00793270c40
+			defaultHierarchy: LocalDateTable_adf5ceb7-bc22-4a5b-b5d2-43cc24af0ce2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Date COA Signed '
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 2f577f7c-dc2f-402c-83e9-0a787b5adc5e
+		summarizeBy: none
+		sourceColumn: "Date COA Signed "
+
+		variation Variation
+			isDefault
+			relationship: a086d90b-f70c-4553-b6a6-f1d20e1f5f36
+			defaultHierarchy: LocalDateTable_5fb0cca6-525a-47f7-bb31-3994e6f88940.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Drive Away Estimated Pick-Up Date '
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 905162cf-be3d-4ef6-83f1-da3894860e07
+		summarizeBy: none
+		sourceColumn: "Drive Away Estimated Pick-Up Date "
+
+		variation Variation
+			isDefault
+			relationship: b2a11fc5-8223-4b68-8639-e31c2ba3ea86
+			defaultHierarchy: LocalDateTable_528fdeaf-059b-4f0d-ab3f-4d6c2b7f2521.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Actual Drive Away Pick-Up Date '
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: baa9aad5-03a3-4f87-a106-e908e12d07c8
+		summarizeBy: none
+		sourceColumn: "Actual Drive Away Pick-Up Date "
+
+		variation Variation
+			isDefault
+			relationship: 866efa39-211f-4d41-a3dd-54650e1b1b44
+			defaultHierarchy: LocalDateTable_189a07eb-98a3-4443-a788-a891090a6c04.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Estimated Delivery Date '
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 24e3481f-2d9b-40bd-833b-aa3335ffb02e
+		summarizeBy: none
+		sourceColumn: "Estimated Delivery Date "
+
+		variation Variation
+			isDefault
+			relationship: 02a727a7-9722-4199-bfed-001488e7216a
+			defaultHierarchy: LocalDateTable_b8caebad-95c9-45cb-a1b8-89605cc243ed.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Final Delivery Date '
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 040e08e7-e09d-4715-89c3-347f95187e36
+		summarizeBy: none
+		sourceColumn: "Final Delivery Date "
+
+		variation Variation
+			isDefault
+			relationship: 70e142ed-18b5-4322-aa02-5e7edc8f1207
+			defaultHierarchy: LocalDateTable_64d56526-53f2-48e6-a3df-3bb001a1b585.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column _ind_bodyStartDate = IF('Master Tracking'[Estimated Body Start Date].[Date] > NOW(), 1, 0)
+		formatString: 0
+		lineageTag: a7e4db20-5b28-4885-be46-e20ab529ee15
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Days between Est_Act Body Start' = DATEDIFF('Master Tracking'[Estimated Body Start Date],'Master Tracking'[Actual Body Start Date],DAY)
+		formatString: 0
+		lineageTag: 504349b5-6b0d-4807-bdcd-d705b09fa027
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Approaching EDD' =
+			
+			var todayIs = IF( ISBLANK('Master Tracking'[Estimated Delivery Date ]), 0, DATEDIFF( 'Master Tracking'[Estimated Delivery Date ], TODAY(),DAY) )
+			return -todayIs
+		formatString: 0
+		lineageTag: 4bb33ea3-d25e-4f67-94ec-892e7214e583
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column _OverBodyStartEst =
+			
+			var todayIs = DATEDIFF(TODAY(), 'Master Tracking'[Estimated Body Start Date],DAY)
+			return todayIs
+		formatString: 0
+		lineageTag: 1d75b059-20f8-42b9-971c-339c5c6b863a
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column _OverBodyFinishEst =
+			
+			var todayIs = DATEDIFF(TODAY(), 'Master Tracking'[Estimated Body Finish Date ],DAY)
+			return todayIs
+		formatString: 0
+		lineageTag: dfa72113-15e7-4bdd-8fa6-875690206154
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column _OverBodyFinishDate =
+			
+			var todayIs = DATEDIFF('Master Tracking'[Actual Body Finish Date ], 'Master Tracking'[Estimated Body Finish Date ],DAY)
+			return -todayIs
+		formatString: 0
+		lineageTag: 3c464402-7b60-44e5-a6ac-7a8569f9c7fa
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column _OverBodyStartDate =
+			
+			var todayIs = DATEDIFF('Master Tracking'[Actual Body Start Date], 'Master Tracking'[Estimated Body Start Date],DAY)
+			return -todayIs
+		formatString: 0
+		lineageTag: 7287e8c7-2d01-4122-93a7-7600aa023083
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column _OverBodyFinishDate_INV =
+			
+			var todayIs = DATEDIFF('Master Tracking'[Actual Body Finish Date ], 'Master Tracking'[Estimated Body Finish Date ],DAY)
+			return todayIs
+		formatString: 0
+		lineageTag: fbdef56a-457a-447f-b0eb-ecec0fa7b624
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column _OverBodyStartDate_INVERSE =
+			
+			var todayIs = DATEDIFF('Master Tracking'[Actual Body Start Date], 'Master Tracking'[Estimated Body Start Date],DAY)
+			return -todayIs
+		formatString: 0
+		lineageTag: f3545ea3-e3e4-4d7a-b2bd-a03a499876fb
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Days between Act_Body_Start_Finish' = DATEDIFF('Master Tracking'[Actual Body Start Date],'Master Tracking'[Actual Body Finish Date ],day)
+		formatString: 0
+		lineageTag: 0a16c481-0ae0-4bde-9749-7026e2a22699
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Days between_Start_Finish' = DATEDIFF('Master Tracking'[Factory Start Week ],'Master Tracking'[Final Delivery Date ],day)
+		formatString: 0
+		lineageTag: 50bded46-6ba9-4d1b-be7e-8aef9bc746cc
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column __countRows = 1
+		formatString: 0
+		lineageTag: 1732ef60-880a-4506-8a28-f8560a819052
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Year'
+		dataType: string
+		lineageTag: f3328a1b-eeea-4e38-8532-088fc0c3f7f3
+		summarizeBy: none
+		sourceColumn: Order Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dispatched from Factory'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1dddd03e-115a-4acb-b0a2-c671842ac68f
+		summarizeBy: none
+		sourceColumn: Dispatched from Factory
+
+		variation Variation
+			isDefault
+			relationship: 62a895b2-ddce-4b33-bf23-9fdad03aed57
+			defaultHierarchy: LocalDateTable_291ee3c6-30ce-45ea-b5d3-e02d0561be25.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Date Released'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1b178811-d872-44f2-bf73-542acb6057d0
+		summarizeBy: none
+		sourceColumn: Date Released
+
+		variation Variation
+			isDefault
+			relationship: 3761daca-61d7-4bf0-b9ef-9b1f256cd8e7
+			defaultHierarchy: LocalDateTable_3f7970e0-9e78-48f1-99a2-5529b6f57c23.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'Master Tracking' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(DataFolder, "\") & "\ProductionAnalytics.xlsx"), null, true),
+				    Sheet1_Sheet = Source{[Item="Sheet1",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet1_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Order Year", type text}, {"Final Delivery Date ", type date}, {"Estimated Delivery Date ", type date}, {"Actual Drive Away Pick-Up Date ", type date}, {"Drive Away Estimated Pick-Up Date ", type date}, {"Date COA Signed ", type date}, {"Date Schedule Signed ", type date}, {"Receive Plate & Registration ", type date}, {"Apply for Title & Reg", type date}, {"Ready for Pick-Up", type date}, {"Actual Body Finish Date ", type date}, {"Actual Body Start Date", type date}, {"Estimated Body Finish Date ", type date}, {"Estimated Body Start Date", type date}, {"Date Released", type date}, {"Arrived at Local Dealer ", type date}, {"Dispatched from Factory", type date}, {"Released from Factory ", type date}, {"Factory Start Week ", type date}, {"CARB Compliant ", type text}, {"Engine Build Date ", type date}, {"Model Year ", Int64.Type}, {"Body Length/Type ", type text}, {"Unit #", type text}, {"Delivery Status", type text}, {"#", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Exception
+
+	annotation PBI_NavigationStepName = Navigation
+

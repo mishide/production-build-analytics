@@ -1,0 +1,25 @@
+table Calendar_build
+	lineageTag: 1fa8a205-5383-4cb9-9252-3091d94ad1ca
+
+	column Date
+		formatString: yyyy-mm
+		lineageTag: a6330876-7b4a-4411-856a-d5b4d32b2a7a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: 754a2df4-8016-4f29-a149-91befcafa6c6
+			defaultHierarchy: LocalDateTable_eae20763-3438-4d82-873e-d801b7249982.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	partition Calendar_build = calculated
+		mode: import
+		source = FILTER(CALENDARAUTO(), ([Date] >= MIN('_Rollup Build'[Factory Start Date]) && ( [Date] <= TODAY())))
+
+	annotation PBI_Id = 8543b05bb3744adbb8580deda1c58f83
+

@@ -1,0 +1,792 @@
+table '_Rollup Build'
+	lineageTag: 23492021-ab00-46d0-b187-965fdb3d5391
+
+	measure '_AVG Factory Build' =
+			
+			VAR A = CALCULATE(AVERAGE('_Rollup Build'[Factory Build]), FILTER('_Rollup Build',not('_Rollup Build'[Status] == "Delivered") && not(ISBLANK('_Rollup Build'[Factory Build]))))
+			return ROUND(A,0)
+		formatString: #,0
+		lineageTag: 0e86e95d-7d17-4009-b288-25f7f72ec92f
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure '_AVG Dispatched from Factory' =
+			
+			var b = CALCULATE(AVERAGE([Dispatched from Factory]),FILTER('_Rollup Build','_Rollup Build'[Dispatched from Factory]>=0 && NOT('_Rollup Build'[Status]=="5. Delivered")))
+			return ROUND(b,0)
+		formatString: 0
+		lineageTag: 29a6c794-a8db-4ce5-916f-f3ae3427bf04
+
+	measure '_AVG Arrived at Dealer' =
+			
+			var c = CALCULATE(AVERAGE([Arrived at Dealer]), FILTER('_Rollup Build','_Rollup Build'[Arrived at Dealer] >= 0&& NOT('_Rollup Build'[Status]=="Delivered")))
+			RETURN ROUND(c,0)
+		formatString: 0
+		lineageTag: d0e576a4-0cff-4a31-a31f-59cba436a6f7
+
+	measure '_AVG Released to BodyShop' = CALCULATE(AVERAGE([Released to BodyShop]), FILTER('_Rollup Build', '_Rollup Build'[Released to BodyShop] >= 0&& NOT('_Rollup Build'[Status]=="Delivered")))
+		formatString: 0
+		lineageTag: 58650f6a-ea1c-47eb-87aa-a5a99c8f22a8
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure '_AVG Body Start' = CALCULATE(AVERAGE([Body Start]), FILTER('_Rollup Build','_Rollup Build'[Body Start] >=0 ||NOT( '_Rollup Build'[Status]=="5.Delivered")))
+		formatString: 0
+		lineageTag: b343b44b-504c-4c28-891b-7a5c6f6e1980
+
+	measure '_AVG Body Finish' = CALCULATE(AVERAGE([Days Body Finish]), FILTER('_Rollup Build','_Rollup Build'[Days Body Finish] >= 0 && NOT('_Rollup Build'[Status]=="Delivered")))
+		formatString: 0
+		lineageTag: ccdfa8dd-5da9-4fe1-bfab-9679884bce46
+
+	measure '_AVG Ready for Pickup' = ```
+			CALCULATE(AVERAGE([Ready for Pickup]), FILTER('_Rollup Build', '_Rollup Build'[Ready for Pickup] >= 0&& NOT('_Rollup Build'[Status]=="Delivered"))) 
+			```
+		formatString: 0
+		lineageTag: e6253510-162a-4b96-b8f5-e521686d4bdf
+
+	measure '_AVG Actual Drive Away' = CALCULATE(AVERAGE([Actual Drive Away]), FILTER('_Rollup Build','_Rollup Build'[Actual Drive Away] >= 0 && NOT('_Rollup Build'[Status]=="Delivered")))
+		formatString: 0
+		lineageTag: 94cb226e-e3f5-4a67-b588-1b05365a382d
+
+	measure '_AVG Final Delivery' = CALCULATE(AVERAGE([Final Delivery]), FILTER('_Rollup Build', '_Rollup Build'[Final Delivery] >= 0 && NOT('_Rollup Build'[Status]=="Delivered")))
+		formatString: 0
+		lineageTag: 87023000-dc0c-4c87-915e-362a39749d1b
+
+	measure '__Diffs T_bodyFinish' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Days Body Finish]), ALL('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Days Body Finish]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), "...", IF( daysFinish_current <= bodyFinish_all, IF(daysFinish_current< bodyFinish_all, UNICHAR(11167),UNICHAR(11166)), UNICHAR(11165)))
+		lineageTag: dc00fce8-87fc-41e9-8281-79ade66113fb
+
+	measure '__Diffs T_bodyFinish_FONT' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Days Body Finish]), ALL('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Days Body Finish]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), BLANK(), IF( daysFinish_current <= bodyFinish_all, if( daysFinish_current= bodyFinish_all, "Black", "Green"), "Red"))
+		lineageTag: 903e334a-8778-406c-bb5f-cf0f71293ab2
+
+	measure '_AVG Current Body Finish' = CALCULATE(AVERAGE([Days Body Finish]), FILTER('_Rollup Build','_Rollup Build'[Days Body Finish] >= 0 && ISBLANK('_Rollup Build'[Final Delivery])))
+		formatString: 0
+		lineageTag: efb2c331-eb0c-448a-b6a9-bb57c2ca6c82
+
+	measure '%BODY START CHANGE' =
+			
+			VAR totalbody = CALCULATE(AVERAGE('_Rollup Build'[Body Start]), ALL('_Rollup Build'))
+			var currentbody = CALCULATE(AVERAGE('_Rollup Build'[Body Start]), FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "5.Delivered")))
+			--return IF( ISBLANK(currentbody ), "...", ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1)-1))
+			var results = IF( ISBLANK(currentbody ), "...", IF(currentbody == 0, 1, ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1)-1)))
+			return if(results== "...",results, ROUND(results,5))
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: 55394303-e944-42d2-96a0-744a2e02c74f
+
+	measure '__Diffs T_bodyStart' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Body Start]), all('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Body Start]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), "...", IF( daysFinish_current <= bodyFinish_all, IF(daysFinish_current< bodyFinish_all, UNICHAR(11167),UNICHAR(11166)), UNICHAR(11165)))
+		lineageTag: 4a1f21f4-894d-4f35-a3bb-f5f2be3c8bdb
+
+	measure '%BODY FINISH CHANGE' =
+			
+			VAR totalbody =  CALCULATE(AVERAGE('_Rollup Build'[Days Body Finish]), ALL('_Rollup Build'))
+			var currentbody = CALCULATE(AVERAGE('_Rollup Build'[Days Body Finish]), FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "5. Delivered")))
+			var results = IF( ISBLANK(currentbody ), "...", IF(currentbody == 0, 1, ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1)-1)))
+			return if(results== "...",results, ROUND(results,5))
+		formatString: 0%;-0%;0%
+		lineageTag: 800ea729-96c4-4a4e-aa04-19c36cdf784c
+
+	measure '__Diffs T_bodyStart_FONT' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Body Start]), all('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Body Start]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), BLANK(), IF( daysFinish_current <= bodyFinish_all, if( daysFinish_current= bodyFinish_all, "Black", "Green"), "Red"))
+		lineageTag: 0a038cd4-8275-4685-ada7-2bf41715e62b
+
+	measure '%FACTORY BUILD' =
+			
+			VAR totalbody =  CALCULATE(AVERAGE('_Rollup Build'[Factory Build]), ALL('_Rollup Build'))
+			var currentbody = CALCULATE(AVERAGE('_Rollup Build'[Factory Build]), FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "5. Delivered")))
+			var results = IF( ISBLANK(currentbody ), "...", IF(currentbody == 0, 1, ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1)-1)))
+			return if(results== "...",results, ROUND(results,5))
+		formatString: 0%;-0%;0%
+		lineageTag: 22de182b-6f6c-4ec8-b06e-de0736a2bb04
+
+	measure %DISPATCHED =
+			
+			VAR totalbody =  CALCULATE(AVERAGE('_Rollup Build'[Dispatched from Factory]), ALL('_Rollup Build'))
+			var currentbody = CALCULATE(AVERAGE('_Rollup Build'[Dispatched from Factory]), FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "5. Delivered")))
+			--return IF( ISBLANK(currentbody ), "...", ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1))-1)
+			var results = IF( ISBLANK(currentbody ), "...", IF(currentbody == 0, 1, ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1)-1)))
+			return if(results== "...",results, ROUND(results,5))
+		formatString: 0%;-0%;0%
+		lineageTag: 96998ae0-84e7-495d-892a-bb6e95d5e8b0
+
+	measure %ARRIVED =
+			
+			VAR totalbody = CALCULATE(AVERAGE('_Rollup Build'[Arrived at Dealer]), ALL('_Rollup Build'))
+			var currentbody = CALCULATE(AVERAGE('_Rollup Build'[Arrived at Dealer]), FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "Delivered")))
+			--return IF( ISBLANK(currentbody ), "...", ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1))-1)
+			var results = IF( ISBLANK(currentbody ), "...", IF(currentbody == 0, 1, ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1)-1)))
+			return if(results== "...",results, ROUND(results,5))
+		formatString: 0%;-0%;0%
+		lineageTag: 4a794371-d3ff-4743-b767-46992f04f2b4
+
+	measure %RELEASED =
+			
+			VAR totalbody = CALCULATE(AVERAGE('_Rollup Build'[Released to BodyShop]), ALL('_Rollup Build'))
+			var currentbody = CALCULATE(AVERAGE('_Rollup Build'[Released to BodyShop]), FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "Delivered")))
+			--return IF( ISBLANK(currentbody ), "...", ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1)-1))
+			var results = IF( ISBLANK(currentbody ), "...", IF(currentbody == 0, 1, ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1)-1)))
+			return if(results== "...",results, ROUND(results,5))
+		formatString: 0%;-0%;0%
+		lineageTag: a128a85d-0f10-4f2e-a551-288921652f5b
+
+	measure %DRIVEAWAY =
+			
+			VAR totalbody = CALCULATE(AVERAGE('_Rollup Build'[Actual Drive Away]), ALL('_Rollup Build'))
+			var currentbody = CALCULATE(AVERAGE('_Rollup Build'[Actual Drive Away]), FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "Delivered")))
+			--return IF( ISBLANK(currentbody ), "...", ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1)-1))
+			var results =  IF( ISBLANK(currentbody ), "...", IF(currentbody == 0, 1, ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1)-1)))
+			return if(results== "...",results, ROUND(results,5))
+		formatString: 0%;-0%;0%
+		lineageTag: f518f043-75d3-45f9-8777-1b9413ec916e
+
+	measure %READYFORPICKUP =
+			
+			VAR totalbody = CALCULATE(AVERAGE('_Rollup Build'[Ready for Pickup]), ALL('_Rollup Build'))
+			var currentbody_a = CALCULATE(AVERAGE('_Rollup Build'[Ready for Pickup]), FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "Delivered")))
+			var currentbody = if(currentbody_a == 0, 0, currentbody_a)
+			--return IF( ISBLANK(currentbody ) || currentbody == 0, "...", ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1)-1))
+			var results = IF( ISBLANK(currentbody ), "...", IF(currentbody == 0, -1, ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1)-1)))
+			return if(results== "...",results, ROUND(results,5))
+		formatString: 0%;-0%;0%
+		lineageTag: a37c97c8-64fc-40b2-a0ca-24150cc7f9c8
+
+	measure '__Diffs T_FBuild_FONT' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Factory Build]), all('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Factory Build]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), BLANK(), IF( daysFinish_current <= bodyFinish_all, if( daysFinish_current= bodyFinish_all, "Black", "Green"), "Red"))
+		lineageTag: d883d629-62a5-4aa6-8a64-71dc99c488a4
+
+	measure '__Diffs T_factoryBuild' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Factory Build]), all('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Factory Build]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), "...", IF( daysFinish_current <= bodyFinish_all, IF(daysFinish_current< bodyFinish_all, UNICHAR(45),UNICHAR(61)), UNICHAR(43)))
+		lineageTag: 61cc7003-c023-4d7e-b86b-8ff6e7f9c403
+
+	measure '__Diffs T_dispatchedFactory' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Dispatched from Factory]), all('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Dispatched from Factory]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), "...", IF( daysFinish_current <= bodyFinish_all, IF(daysFinish_current< bodyFinish_all, UNICHAR(11167),UNICHAR(11166)), UNICHAR(11165)))
+		lineageTag: b8199075-9b6b-423f-b71f-577c233bb2da
+
+	measure '__Diffs T_dispatchedFactory_FONT' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Dispatched from Factory]), all('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Dispatched from Factory]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), BLANK(), IF( daysFinish_current <= bodyFinish_all, if( daysFinish_current= bodyFinish_all, "Black", "Green"), "Red"))
+		lineageTag: 5721b412-3234-407c-bcaf-14c893e40c24
+
+	measure '__Diffs T_arrivedDealer' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Arrived at Dealer]), all('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Arrived at Dealer]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), "...", IF( daysFinish_current <= bodyFinish_all, IF(daysFinish_current< bodyFinish_all, UNICHAR(11167),UNICHAR(11166)), UNICHAR(11165)))
+		lineageTag: d19d5e2b-8e5e-4db6-9f79-4392ea37e6b6
+
+	measure '__Diffs T_arrivedDealer_FONT' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Arrived at Dealer]), all('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Arrived at Dealer]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), BLANK(), IF( daysFinish_current <= bodyFinish_all, if( daysFinish_current= bodyFinish_all, "Black", "Green"), "Red"))
+		lineageTag: 4bde3bc3-38aa-4bd4-919f-b2c72a6a745b
+
+	measure '__Diffs T_ready4Pickup' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Ready For Pickup]), all('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Ready for Pickup]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), "...", IF( daysFinish_current <= bodyFinish_all, IF(daysFinish_current< bodyFinish_all, UNICHAR(11167),UNICHAR(11166)), UNICHAR(11165)))
+		lineageTag: 162d97e9-7c71-46ad-831f-49c98d254b4e
+
+	measure '__Diffs T_ready4Pickup_FONT' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Ready For Pickup]), all('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Ready for Pickup]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), BLANK(), IF( daysFinish_current <= bodyFinish_all, if( daysFinish_current= bodyFinish_all, "Black", "Green"), "Red"))
+		lineageTag: 786dbedb-3476-499f-9fc8-94052a7495f0
+
+	measure '__Diffs T_driveaway_FONT' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Actual Drive Away]), all('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Actual Drive Away]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), BLANK(), IF( daysFinish_current <= bodyFinish_all, if( daysFinish_current= bodyFinish_all, "Black", "Green"), "Red"))
+		lineageTag: 65c7a68a-ce83-4b2c-9f15-c81beba024a3
+
+	measure '__Diffs T_driveaway' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Actual Drive Away]), all('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Actual Drive Away]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), "...", IF( daysFinish_current <= bodyFinish_all, IF(daysFinish_current< bodyFinish_all, UNICHAR(11167),UNICHAR(11166)), UNICHAR(11165)))
+		lineageTag: f108da55-1697-4818-936c-3389a217c29b
+
+	measure '_Sum Of Average' = ```
+			
+			AVERAGE('_Rollup Build'[Actual Drive Away])+AVERAGE('_Rollup Build'[Arrived at Dealer]) + AVERAGE('_Rollup Build'[Body Start]) + AVERAGE('_Rollup Build'[Days Body Finish]) 
+			+ AVERAGE( '_Rollup Build'[Dispatched from Factory]) + AVERAGE('_Rollup Build'[Factory Build]) +  AVERAGE('_Rollup Build'[Final Delivery])
+			 + AVERAGE('_Rollup Build'[Ready for Pickup]) + AVERAGE('_Rollup Build'[Released to BodyShop])
+			```
+		formatString: 0
+		lineageTag: 9b691186-6a67-482e-845c-4af6b65e2c73
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure '__Days Diff Factory Build' =
+			
+			var a = [_AVG Factory Build]
+			var b = FORMAT(AVERAGE('_Rollup TOTAL AVG Build'[Factory Build]), "#")
+			var t = round(a-b,0)
+			var s = IF(t>0, UNICHAR(43),BLANK())
+			return IF(ISBLANK(a),UNICHAR(8210), CONCATENATE(s,t))
+		lineageTag: ad45bb59-537a-4179-acfe-3d92ea0dc624
+
+	measure '__Days Diff Dispatch From Factory' =
+			
+			var a = [_AVG Dispatched from Factory]
+			var b = FORMAT(AVERAGE('_Rollup TOTAL AVG Build'[Dispatched from Factory]), "#")
+			var t = round(a-b,0)
+			var s = IF(t>0, UNICHAR(43),BLANK())
+			return IF(ISBLANK(a),UNICHAR(8210), CONCATENATE(s,t))
+		lineageTag: 79d23b32-bb05-4f57-9f49-655788985713
+
+	measure '__Days Diff Arrived at Delear' =
+			
+			var a = [_AVG Arrived at Dealer]
+			var b = FORMAT(AVERAGE('_Rollup TOTAL AVG Build'[Arrived at Dealer]), "#")
+			var t = ROUND(a-b,0)
+			var s = IF(t>0, UNICHAR(43),BLANK())
+			return IF(ISBLANK(a),UNICHAR(8210), CONCATENATE(s,t))
+		lineageTag: c177fe2c-f570-4693-b758-d301e6a4c2ef
+
+	measure '__Days Diff Body Start' =
+			
+			var a = [_AVG Body Start]
+			var b = FORMAT(AVERAGE('_Rollup TOTAL AVG Build'[Body Start]), "#")
+			var t = ROUND(a-b,0)
+			var s = IF(t>0, UNICHAR(43),BLANK())
+			return IF(ISBLANK(a),UNICHAR(8210), CONCATENATE(s,t))
+		lineageTag: 39a7974e-e124-41f2-9404-db5c1132f19e
+
+	measure '__Days Diff Body Finish' =
+			
+			var a = [_AVG Body Finish]
+			var b = FORMAT(AVERAGE('_Rollup TOTAL AVG Build'[Days Body Finish]), "#")
+			var t = ROUND(a-b,0)
+			var s = IF(t>0, UNICHAR(43),BLANK())
+			return IF(ISBLANK(a),UNICHAR(8210), CONCATENATE(s,t))
+		lineageTag: 01e5dd1b-268d-4178-ad81-687df67c8e87
+
+	measure '__Days Diff Ready for Pickup' =
+			
+			var a = [_AVG Ready for Pickup]
+			var b = FORMAT(AVERAGE('_Rollup TOTAL AVG Build'[Ready for Pickup]), "#")
+			var t = ROUND(a-b,0)
+			var s = if(t>0, UNICHAR(43), BLANK())
+			return IF(ISBLANK(a),UNICHAR(8210), CONCATENATE(s,t))
+		lineageTag: 154e76c6-adda-44c4-93a0-07e9b8b9400f
+
+	measure '__Days Diff Drive Away' =
+			
+			var a =[_AVG Actual Drive Away]
+			var b = FORMAT(AVERAGE('_Rollup TOTAL AVG Build'[Actual Drive Away]), "#")
+			var t = ROUND(a-b,0)
+			var s = IF(t>0, UNICHAR(43),BLANK())
+			return IF(ISBLANK(a),UNICHAR(8210), CONCATENATE(s,t))
+		lineageTag: 46fb7355-32ac-4930-86f8-aa6e530ffd88
+
+	measure _countUnitsMore = DISTINCTCOUNTNOBLANK('_Rollup Build'[Unit])
+		formatString: 0
+		lineageTag: c08683f3-e294-41c0-a834-c2f3f7036248
+
+	measure '_Diffs Total AVG' =
+			
+			if([__Days Diff Factory Build]=="...",0,[__Days Diff Factory Build])
+			+if([__Days Diff Dispatch From Factory]=="...",0,[__Days Diff Dispatch From Factory])
+			+if([__Days Diff Arrived at Delear]=="...",0,[__Days Diff Arrived at Delear])
+			+ if([__Days Diff Body Start]=="...",0,[__Days Diff Body Start])
+			+if([__Days Diff Body Finish]=="...",0,[__Days Diff Body Finish])
+			+if([__Days Diff Ready for Pickup]=="...", 0, [__Days Diff Ready for Pickup])
+			+if([__Days Diff Drive Away]=="...", 0, [__Days Diff Drive Away])
+		formatString: 0
+		lineageTag: e34d17ac-b5fe-4b5d-b417-ef2ae09e9bd8
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure '_% Total New Builds' =
+			
+			var a = if([%FACTORY BUILD]=="...", 0, [%FACTORY BUILD])
+			var b = if([%DISPATCHED]=="...", 0, [%DISPATCHED])
+			var c = if([%ARRIVED]=="...", 0, [%ARRIVED])
+			var d = if([%BODY START CHANGE]=="...", 0, [%BODY START CHANGE])
+			var e = if([%BODY FINISH CHANGE]=="...", 0, [%BODY FINISH CHANGE])
+			var f = if([%READYFORPICKUP]=="...", 0, [%READYFORPICKUP])
+			var g = if([%DRIVEAWAY]=="...", 0, [%DRIVEAWAY])
+			return ROUND(a,2) + ROUND(b,2) + ROUND(c,2) + ROUND(d,2) + ROUND(e,2) + ROUND(f,2) + ROUND(g,2)
+		formatString: 0%;-0%;0%
+		lineageTag: a2065cc3-fd7e-44ad-b43c-73c49b0d6066
+
+	measure '_Total Build Days' = IF(ISBLANK('_Rollup Build'[Total Build Days]), "Incomplete", [Totall Build Days])
+		lineageTag: 7e8fd2e4-8e6a-4fa5-b336-003e616094af
+
+	measure 'Total Build Days_m' = IF(ISBLANK(AVERAGE([Total Build Days])), "Incomplete", AVERAGE([Total Build Days]))
+		formatString: 0
+		lineageTag: 369d7e11-f1a0-4512-8641-daed92656fe8
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure '_Total per Unit' =
+			
+			var a= [_AVG Factory Build]
+			var b = [_AVG Dispatched from Factory]
+			var c = [_AVG Arrived at Dealer]
+			var d = [_AVG Body Start]
+			var e = [_AVG Body Finish]
+			var f = [_AVG Ready for Pickup]
+			var g = [_AVG Actual Drive Away]
+			return a+b+c+d+e+f+g
+		formatString: 0
+		lineageTag: f9ae464e-5de4-4d19-8988-1e1c852d487e
+
+	measure _ADiff =
+			
+			var p = CALCULATE([_Total per Unit], FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "5. Delivered"))) - '_Static Rollup Build'[_STotal per Unit]
+			var t = ROUND(p,0)
+			var s = IF(t>0, UNICHAR(43),BLANK())
+			 return IF( ISBLANK([_AVG Factory Build]), "...", IF(ISBLANK(s), t, CONCATENATE(s,t)))
+		lineageTag: 89c839f4-4214-4f26-83f7-87264962c6b3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '_ADiff AVG Days_ARROW' =
+			
+			var bodyFinish_all_1 = '_Static Rollup Build'[_STotal per Unit]
+			var daysFinish_current_1 = CALCULATE([_Total per Unit], FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "5. Delivered")))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), "...", IF( daysFinish_current <= bodyFinish_all, IF(daysFinish_current< bodyFinish_all, UNICHAR(11167),UNICHAR(11166)), UNICHAR(11165)))
+		lineageTag: 48290b2f-bd39-4456-9ea9-add2e4d18018
+
+	measure '_ADiff AVG Days_FONT' =
+			
+			var bodyFinish_all_1 = '_Static Rollup Build'[_STotal per Unit]
+			var daysFinish_current_1 = CALCULATE([_Total per Unit], FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "5. Delivered")))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), BLANK(), IF( bodyFinish_all < daysFinish_current, "Red", "Green"))
+		lineageTag: e3822ef1-bc62-444c-aaf7-263069394c36
+
+	measure _ADiff% =
+			
+			VAR totalbody =  '_Static Rollup Build'[_STotal per Unit]
+			var currentbody = CALCULATE([_Total per Unit], FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "5. Delivered")))
+			var results = IF( ISBLANK(currentbody ), "...", IF(currentbody == 0, 1, ( DIVIDE(format(currentbody,"#"),format(totalbody,"#"),1)-1)))
+			return if(results== "...",results, ROUND(results,5))
+		formatString: 0%;-0%;0%
+		lineageTag: 8a60bc58-7921-490f-bb55-194a77b2a5a2
+
+	measure '_ADiff AVG Days_UpDown' =
+			
+			var bodyFinish_all_1 = '_Static Rollup Build'[_STotal per Unit]
+			var daysFinish_current_1 = CALCULATE([_Total per Unit], FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "5. Delivered")))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), "...", IF( daysFinish_current <= bodyFinish_all, IF(daysFinish_current< bodyFinish_all, UNICHAR(45),UNICHAR(61)), UNICHAR(43)))
+		lineageTag: 3fe0e800-1224-4c24-8c28-a2116c107ad9
+
+	measure '__Diffs T_factoryBuild_' =
+			
+			var bodyFinish_all_1 = CALCULATE(AVERAGE('_Rollup TOTAL AVG Build'[Factory Build]), all('_Rollup TOTAL AVG Build'))
+			var daysFinish_current_1 = CALCULATE(AVERAGE('_Rollup Build'[Factory Build]), FILTER('_Rollup Build', '_Rollup Build'[Status] <> "5. Delivered"))
+			var bodyFinish_all = ROUND(bodyFinish_all_1,0)
+			var daysFinish_current = ROUND(daysFinish_current_1,0)
+			return IF(ISBLANK(daysFinish_current), "...", IF( daysFinish_current <= bodyFinish_all, IF(daysFinish_current< bodyFinish_all, UNICHAR(11167),UNICHAR(11166)), UNICHAR(11165)))
+		lineageTag: 59751831-69ca-480f-8683-41767ebfe0b0
+
+	column Unit
+		lineageTag: 64b6f6e0-fb9c-4786-8220-d0e1ef39ba58
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Unit]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Days Body Finish'
+		dataType: int64
+		formatString: 0
+		lineageTag: 19f85ba5-5cc5-49c1-983e-20c721e5d9a4
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Days Body Finish]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Factory Build'
+		dataType: int64
+		formatString: 0
+		lineageTag: a0c358ee-9add-4341-8f1f-d50f1c98df1c
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Factory Build]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column 'Dispatched from Factory'
+		dataType: int64
+		formatString: 0
+		lineageTag: bacf123d-837a-4327-891e-c5aa4ed83299
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Dispatched from Factory]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Arrived at Dealer'
+		dataType: int64
+		formatString: 0
+		lineageTag: c89054b8-8f34-4ac0-9f62-5c7e614bc83f
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Arrived at Dealer]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Body Start'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e95629c-2b69-46ae-a9ac-47d6852524d9
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Body Start]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ready for Pickup'
+		dataType: int64
+		formatString: 0
+		lineageTag: 50d92a76-8463-42b2-9972-9e47b95bb5b8
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Ready for Pickup]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual Drive Away'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5126db12-e70c-4244-9432-6d33fbd84b4f
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Actual Drive Away]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Final Delivery'
+		formatString: 0
+		lineageTag: 67d82659-2db0-4995-857c-916efba19487
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Final Delivery]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		lineageTag: 98cc84ab-a282-41da-af3d-e65bfe3168a4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Status]
+
+		annotation SummarizationSetBy = Automatic
+
+	column '__Diffs bodyFinish' =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Days Body Finish]), FILTER('_Rollup Build', '_Rollup Build'[Days Body Finish]>0))
+			var daysFinish = '_Rollup Build'[Days Body Finish]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, UNICHAR(11167), UNICHAR(11165)))
+		lineageTag: e2f15bdd-cd99-468f-9505-3ff40c8d63c1
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column __FontColorBodyFinish =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Days Body Finish]), FILTER('_Rollup Build', '_Rollup Build'[Days Body Finish]>0))
+			var daysFinish = [Days Body Finish]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, "Green", "Red"))
+			--RETURN IF([APTrxAmt YoY%] < 0,"Red", "Black")
+		lineageTag: 6820adb1-b71f-46d3-9563-b35d084efc2c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column '__Diffs factoryBuild' =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Factory Build]), FILTER('_Rollup Build', '_Rollup Build'[Factory Build]>0))
+			var daysFinish = '_Rollup Build'[Factory Build]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, UNICHAR(11167), UNICHAR(11165)))
+		lineageTag: c0520895-f357-4742-83b3-f1d5dbed8323
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column '__Diffs actualDriveAway' =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Actual Drive Away]), FILTER('_Rollup Build', '_Rollup Build'[Actual Drive Away]>0))
+			var daysFinish = '_Rollup Build'[Actual Drive Away]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, UNICHAR(11167), UNICHAR(11165)))
+		lineageTag: da320b21-cba0-4a1b-8490-ec183f251d57
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column '__Diffs arrivedAtDealer' =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Arrived at Dealer]), FILTER('_Rollup Build', '_Rollup Build'[Arrived at Dealer]>0))
+			var daysFinish = '_Rollup Build'[Arrived at Dealer]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, UNICHAR(11167), UNICHAR(11165)))
+		lineageTag: 78969942-4f94-4868-904b-d009ebf8dbbd
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column '__Diffs bodyStart' =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Body Start]), FILTER('_Rollup Build', '_Rollup Build'[Body Start]>0))
+			var daysFinish = '_Rollup Build'[Body Start]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, UNICHAR(11167), UNICHAR(11165)))
+		lineageTag: 818c8dec-2ec0-4823-9091-6af16f33f7fd
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Days per Unit' =
+			
+			var totalbuild = AVERAGE([Actual Drive Away]) + AVERAGE([Arrived at Dealer]) + AVERAGE([Body Start]) + AVERAGE([Days Body Finish]) + AVERAGE([Dispatched from Factory]) + AVERAGE([Factory Build]) + AVERAGE([Ready for Pickup])
+			return totalbuild
+		formatString: \$#,0.0;(\$#,0.0);\$#,0.0
+		lineageTag: 547dc35c-8b64-4a82-bc97-99243ba371ed
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column __FontColorBodyStart =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Body Start]), FILTER('_Rollup Build', '_Rollup Build'[Body Start]>0))
+			var daysFinish = [Body Start]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, "Green", "Red"))
+			--RETURN IF([APTrxAmt YoY%] < 0,"Red", "Black")
+		lineageTag: 0a2b18a6-1774-4eeb-8877-edc2b5306356
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column __FontColorFactoryBuild =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Factory Build]), FILTER('_Rollup Build', '_Rollup Build'[Factory Build]>0))
+			var daysFinish = [Factory Build]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, "Green", "Red"))
+			--RETURN IF([APTrxAmt YoY%] < 0,"Red", "Black")
+		lineageTag: 326905aa-79da-4dcf-b526-e6a499d4e5a8
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column __FontColorDispatchedFactory =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Dispatched from Factory]), FILTER('_Rollup Build', '_Rollup Build'[Dispatched from Factory]>0))
+			var daysFinish = [Dispatched from Factory]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, "Green", "Red"))
+			--RETURN IF([APTrxAmt YoY%] < 0,"Red", "Black")
+		lineageTag: df213bd8-3813-40fe-9668-929d3858790d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column __FontColorArrivedDealer =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Arrived at Dealer]), FILTER('_Rollup Build', '_Rollup Build'[Arrived at Dealer]>0))
+			var daysFinish = [Arrived at Dealer]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, "Green", "Red"))
+			--RETURN IF([APTrxAmt YoY%] < 0,"Red", "Black")
+		lineageTag: c16d39a4-4e4b-4978-bda3-8ad0162eb566
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column __FontColorReleasedBody =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Released to BodyShop]), FILTER('_Rollup Build', '_Rollup Build'[Released to BodyShop]>0))
+			var daysFinish = [Released to BodyShop]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, "Green", "Red"))
+			--RETURN IF([APTrxAmt YoY%] < 0,"Red", "Black")
+		lineageTag: a7d57ac8-d924-4008-8ad0-6fe8bbe5d0f3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column __FontColorReadyPickup =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Ready for Pickup]), FILTER('_Rollup Build', '_Rollup Build'[Ready for Pickup]>0))
+			var daysFinish = [Ready for Pickup]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, "Green", "Red"))
+			--RETURN IF([APTrxAmt YoY%] < 0,"Red", "Black")
+		lineageTag: a29d7dac-2d06-4f33-8308-2d5d4c4bc77f
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column __FontColorDriveAway =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Actual Drive Away]), FILTER('_Rollup Build', '_Rollup Build'[Actual Drive Away]>0))
+			var daysFinish = [Actual Drive Away]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, "Green", "Red"))
+			--RETURN IF([APTrxAmt YoY%] < 0,"Red", "Black")
+		lineageTag: 6125c645-bd69-405f-b410-e1eec3ef4563
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column __FontColorFinalDelivery =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Final Delivery]), FILTER('_Rollup Build', '_Rollup Build'[Final Delivery]>0))
+			var daysFinish = [Final Delivery]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, "Green", "Red"))
+			--RETURN IF([APTrxAmt YoY%] < 0,"Red", "Black")
+		lineageTag: b27509c6-ea05-4d2a-81cc-ae6ddf489e26
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column '__Diffs Dispatched' =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Dispatched from Factory]), FILTER('_Rollup Build', '_Rollup Build'[Dispatched from Factory]>0))
+			var daysFinish = '_Rollup Build'[Dispatched from Factory]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, UNICHAR(11167), UNICHAR(11165)))
+		lineageTag: 3c0c81dd-7718-4af6-9e13-f8e8e4e942ab
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column '__Diffs Ready' =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Ready for Pickup]), FILTER('_Rollup Build', '_Rollup Build'[Ready for Pickup]>0))
+			var daysFinish = '_Rollup Build'[Ready for Pickup]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, UNICHAR(11167), UNICHAR(11165)))
+		lineageTag: 684117a0-72a9-4072-8611-0174a3e46fce
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column '__Diffs final' =
+			
+			var bodyFinish = CALCULATE(AVERAGE('_Rollup Build'[Final Delivery]), FILTER('_Rollup Build', '_Rollup Build'[Final Delivery]>0))
+			var daysFinish = '_Rollup Build'[Final Delivery]
+			return IF(ISBLANK(daysFinish), BLANK(), IF( daysfinish < bodyFinish, UNICHAR(11167), UNICHAR(11165)))
+		lineageTag: 793d0d79-be6d-4e7d-8778-86995ac7daed
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Factory Start Date'
+		formatString: Short Date
+		lineageTag: d63acbcd-dd3c-42e7-af34-29cb32d205ca
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Factory Start Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total per Unit' =
+			
+			var a= [_AVG Factory Build]
+			var b = [_AVG Dispatched from Factory]
+			var c = [_AVG Arrived at Dealer]
+			var d = [_AVG Body Start]
+			var e = [_AVG Body Finish]
+			var f = [_AVG Ready for Pickup]
+			var g = [_AVG Actual Drive Away]
+			return a+b+c+d+e+f+g
+		dataType: int64
+		formatString: 0
+		lineageTag: c8e3e8f8-79b6-4354-a00b-7b154d41be84
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Build Days'
+		formatString: 0
+		lineageTag: 17c7c1b8-5671-4903-933a-076382e5b2bf
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Total Build Days]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '_Rollup Build' = calculated
+		mode: import
+		source =
+				
+				CALCULATETABLE(
+				    SELECTCOLUMNS(
+				            'Master Tracking'
+				        ,"Unit", 'Master Tracking'[Unit #]
+				        ,"Factory Start Date",'Master Tracking'[Factory Start Week ].[Date]
+				        ,"Status", 'Master Tracking'[Delivery Status]
+				        ,"Factory Build", DATEDIFF('Master Tracking'[Factory Start Week ].[Date],'Master Tracking'[Released from Factory ].[Date],DAY)
+				        ,"Dispatched from Factory", DATEDIFF('Master Tracking'[Released from Factory ].[Date],'Master Tracking'[Dispatched from Factory].[Date],DAY)
+				        ,"Arrived at Dealer", DATEDIFF('Master Tracking'[Dispatched from Factory].[Date],'Master Tracking'[Arrived at Local Dealer ].[Date],DAY)
+				     --   ,"Released to BodyShop", DATEDIFF('Master Tracking'[Arrived at Local Dealer ].[Date],'Master Tracking'[Date Released to Body Shop Vendor ].[Date],DAY)
+				        ,"Body Start", DATEDIFF('Master Tracking'[Arrived at Local Dealer ].[Date],'Master Tracking'[Actual Body Start Date].[Date],DAY)
+				        ,"Days Body Finish", DATEDIFF('Master Tracking'[Actual Body Start Date].[Date],'Master Tracking'[Actual Body Finish Date ].[Date],DAY)
+				        ,"Ready for Pickup", DATEDIFF('Master Tracking'[Actual Body Finish Date ].[Date],'Master Tracking'[Ready for Pick-Up].[Date],DAY)
+				        ,"Actual Drive Away", DATEDIFF('Master Tracking'[Ready for Pick-Up].[Date],'Master Tracking'[Actual Drive Away Pick-Up Date ].[Date],DAY)
+				        ,"Final Delivery", DATEDIFF('Master Tracking'[Actual Drive Away Pick-Up Date ].[Date],'Master Tracking'[Final Delivery Date ].[Date],DAY)
+				        ,"Total Build Days", DATEDIFF( 'Master Tracking'[Factory Start Week ].[Date],'Master Tracking'[Actual Drive Away Pick-Up Date ].[Date],DAY)
+				    ))
+
+	annotation PBI_Id = 165038b6a3e84ddeb0ba8ac451b2213e
+

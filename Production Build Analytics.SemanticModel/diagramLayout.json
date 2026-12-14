@@ -1,0 +1,123 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 63.065290398001935,
+            "y": 329.64662575057127
+          },
+          "nodeIndex": "Updates",
+          "nodeLineageTag": "f2d89ebe-b91b-4616-9252-226825d7e651",
+          "size": {
+            "height": 505.96540995802116,
+            "width": 234
+          },
+          "zIndex": 22
+        },
+        {
+          "location": {
+            "x": 4259.1494687052991,
+            "y": 430.90318688511775
+          },
+          "nodeIndex": "Normal Distribution",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 17
+        },
+        {
+          "location": {
+            "x": 758.94827639262553,
+            "y": 319.60105733764658
+          },
+          "nodeIndex": "MT Calculations",
+          "nodeLineageTag": "00296bff-1da9-4c5f-9523-b1c21e1d2f8c",
+          "size": {
+            "height": 124,
+            "width": 234
+          },
+          "zIndex": 18
+        },
+        {
+          "location": {
+            "x": 806.02107290253423,
+            "y": 768.62244897959192
+          },
+          "nodeIndex": "_Rollup Build",
+          "nodeLineageTag": "23492021-ab00-46d0-b187-965fdb3d5391",
+          "size": {
+            "height": 207.33418367346928,
+            "width": 234
+          },
+          "zIndex": 25
+        },
+        {
+          "location": {
+            "x": 61.456219424793517,
+            "y": 23.122574640219852
+          },
+          "nodeIndex": "_Rollup TOTAL AVG Build",
+          "nodeLineageTag": "1b129391-bbc7-4907-9533-1aba32947483",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 20
+        },
+        {
+          "location": {
+            "x": 1042.692673668357,
+            "y": 109.66594198715862
+          },
+          "nodeIndex": "Calendar_build",
+          "nodeLineageTag": "1fa8a205-5383-4cb9-9252-3091d94ad1ca",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 4543.1494687052991,
+            "y": 563.09189956500791
+          },
+          "nodeIndex": "_Static Rollup Build",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 484,
+            "y": 0
+          },
+          "nodeIndex": "Master Tracking",
+          "size": {
+            "height": 1000,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 68.173913043478265,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

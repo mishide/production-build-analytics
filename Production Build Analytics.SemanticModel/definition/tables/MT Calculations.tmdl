@@ -1,0 +1,163 @@
+table 'MT Calculations'
+	lineageTag: 00296bff-1da9-4c5f-9523-b1c21e1d2f8c
+
+	measure 'Correlation Coefficient' =
+			
+			VAR Correlation_Table =
+			    FILTER (
+			        ADDCOLUMNS (
+			            VALUES ( 'MT Calculations'[Unit] ),
+			            "Value_X", SUM('MT Calculations'[Days in BodyShop]),
+			            "Value_Y", SUM('MT Calculations'[Days to Complete])
+			        ),
+			        AND (
+			            NOT ( ISBLANK ( [Value_X] ) ),
+			            NOT ( ISBLANK ( [Value_Y] ) )
+			        )
+			    )
+			VAR Count_Items =
+			    COUNTROWS ( Correlation_Table )
+			VAR Sum_X =
+			    SUMX ( Correlation_Table, [Value_X] )
+			VAR Sum_X2 =
+			    SUMX ( Correlation_Table, [Value_X] ^ 2 )
+			VAR Sum_Y =
+			    SUMX ( Correlation_Table, [Value_Y] )
+			VAR Sum_Y2 =
+			    SUMX ( Correlation_Table, [Value_Y] ^ 2 )
+			VAR Sum_XY =
+			    SUMX ( Correlation_Table, [Value_X] * [Value_Y] )
+			VAR Pearson_Numerator =
+			    Count_Items * Sum_XY - Sum_X * Sum_Y
+			VAR Pearson_Denominator_X =
+			    Count_Items * Sum_X2 - Sum_X ^ 2
+			VAR Pearson_Denominator_Y =
+			    Count_Items * Sum_Y2 - Sum_Y ^ 2
+			VAR Pearson_Denominator =
+			    SQRT ( Pearson_Denominator_X * Pearson_Denominator_Y )
+			RETURN
+			    DIVIDE ( Pearson_Numerator, Pearson_Denominator )
+		lineageTag: acb249b5-3ec1-4c1b-98bb-2176e804b873
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Unit
+		lineageTag: 6395d5e6-95b7-4ea1-9eb7-04658a409d15
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Unit]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		lineageTag: 571958e3-21bc-43f5-bc8e-bfe765ab74c1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Status]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FactoryStart
+		formatString: General Date
+		lineageTag: 647f8f52-d59d-47f3-8580-b73edc86268a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [FactoryStart]
+
+		variation Variation
+			isDefault
+			relationship: dbc6001e-dec0-4829-bfea-1519ebc47cdc
+			defaultHierarchy: LocalDateTable_34a9023c-11f2-4ab9-9878-bfcdfce606d3.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'AVG Completion Days'
+		lineageTag: dc73e5ab-f9e7-4fb2-b36f-6b012cc33188
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [AVG Completion Days]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Days to Complete'
+		formatString: 0
+		lineageTag: 2b66eba9-3446-4bbd-98f8-e1f2f0c5f1f0
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Days to Complete]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Body Start'
+		formatString: General Date
+		lineageTag: 6f1af742-0dd9-4b93-a294-45166f81720e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Body Start]
+
+		variation Variation
+			isDefault
+			relationship: 5582398f-2d0d-4b69-ac18-70839961f2ed
+			defaultHierarchy: LocalDateTable_1a4e32d8-913a-4964-b4f1-42bde1f7ed1d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Body Finish'
+		formatString: General Date
+		lineageTag: dc96a09d-48fd-433f-a15f-84afd5a65d7d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Body Finish]
+
+		variation Variation
+			isDefault
+			relationship: 5d080fb7-ece5-4b8e-a552-dec735dee393
+			defaultHierarchy: LocalDateTable_e4abb35f-7f4b-4709-95d3-9c7ae566bde3.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Days in BodyShop'
+		formatString: 0
+		lineageTag: 43e99585-0060-4766-ba41-420a56911fca
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Days in BodyShop]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Final Delivery'
+		formatString: General Date
+		lineageTag: e83f69d6-454a-4954-9f8a-b6ff7aceb742
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Final Delivery]
+
+		variation Variation
+			isDefault
+			relationship: d977d02e-d0be-4523-a33a-ef460d3ccfe3
+			defaultHierarchy: LocalDateTable_1821bc62-78d4-4c97-9b07-436ce2a9cb58.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'MT Calculations' = calculated
+		mode: import
+		source =
+				CALCULATETABLE(
+				    SELECTCOLUMNS('Master Tracking'
+				    ,"Unit", 'Master Tracking'[Unit #]
+				    ,"Status",'Master Tracking'[Delivery Status]
+				    ,"FactoryStart",'Master Tracking'[Factory Start Week ].[Date]
+				    ,"Body Start", 'Master Tracking'[Actual Body Start Date].[Date]
+				    ,"Body Finish",'Master Tracking'[Actual Body Finish Date ].[Date]
+				    ,"Days in BodyShop", DATEDIFF('Master Tracking'[Actual Body Start Date],'Master Tracking'[Actual Body Finish Date ],day)
+				    ,"Final Delivery",'Master Tracking'[Final Delivery Date ].[Date]
+				    ,"Days to Complete", DATEDIFF('Master Tracking'[Factory Start Week ],'Master Tracking'[Final Delivery Date ],DAY)
+				    ,"AVG Completion Days",AVERAGEX(FILTER('Master Tracking','Master Tracking'[Delivery Status] = "Delivered"), 'Master Tracking'[_Days between_Start_Finish]
+				    )
+				    )
+				    )
+
+	annotation PBI_Id = 15581e977f984b13afca371075bf55cb
+

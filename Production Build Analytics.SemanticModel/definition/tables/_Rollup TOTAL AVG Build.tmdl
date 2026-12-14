@@ -1,0 +1,213 @@
+table '_Rollup TOTAL AVG Build'
+	lineageTag: 1b129391-bbc7-4907-9533-1aba32947483
+
+	measure finaldel = CALCULATE(AVERAGE([Final Delivery]), FILTER('_Rollup TOTAL AVG Build', '_Rollup TOTAL AVG Build'[Final Delivery] > -1))
+		lineageTag: ce19d3d8-4c30-4360-858f-8fc56d17dc73
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure dispFactory = CALCULATE(AVERAGE([Dispatched from Factory]), FILTER('_Rollup TOTAL AVG Build', '_Rollup TOTAL AVG Build'[Dispatched from Factory] > -1))
+		lineageTag: 7686ceb0-8c07-4bf0-a711-cad3385f566d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sum Of Average' = ```
+			
+			AVERAGE('_Rollup TOTAL AVG Build'[Actual Drive Away])+AVERAGE('_Rollup TOTAL AVG Build'[Arrived at Dealer]) + AVERAGE('_Rollup TOTAL AVG Build'[Body Start]) + AVERAGE('_Rollup TOTAL AVG Build'[Days Body Finish]) 
+			+ AVERAGE( '_Rollup TOTAL AVG Build'[Dispatched from Factory]) + AVERAGE('_Rollup TOTAL AVG Build'[Factory Build]) +  AVERAGE('_Rollup TOTAL AVG Build'[Final Delivery])
+			 + AVERAGE('_Rollup TOTAL AVG Build'[Ready for Pickup]) + AVERAGE('_Rollup TOTAL AVG Build'[Released to BodyShop])
+			```
+		formatString: 0.0
+		lineageTag: 7c938f7f-93c2-4045-af92-122af92a91d1
+
+	measure 'Total Days' = DIVIDE(sum('_Rollup TOTAL AVG Build'[Total]),DISTINCTCOUNTNOBLANK([Unit]),1)
+		lineageTag: 58507ab4-3762-480b-8b33-9da32838e4ef
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '_Count All' = DISTINCTCOUNTNOBLANK('Master Tracking'[Unit #])
+		formatString: 0
+		lineageTag: 326d5f00-3824-4e6c-89fc-b2607b1a0d0b
+
+	measure '_Diff AVG Days' =
+			
+			var CurrentBuild =CALCULATE(AVERAGE('_Rollup Build'[Total Build Days]), FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "5. Delivered")))
+			var AllBuilds = AVERAGE('_Rollup TOTAL AVG Build'[Total])
+			return CurrentBuild-AllBuilds
+		formatString: 0
+		lineageTag: b6819e59-f817-4489-9532-c3b4e5f45c9c
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure '_Diff Font AVG Days' =
+			
+			var CurrentBuild =CALCULATE(AVERAGE('_Rollup Build'[Total Build Days]), FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "5. Delivered")))
+			var AllBuilds = AVERAGE('_Rollup TOTAL AVG Build'[Total])
+			return IF(ISBLANK(CurrentBuild), BLANK(), IF( CurrentBuild <= AllBuilds, if( CurrentBuild= AllBuilds, "Black", "Green"), "Red"))
+		lineageTag: 6bf61785-20fc-4b07-b2da-717aaff37d1f
+
+	measure '_Diff AVG Days_ARROW' =
+			
+			var daysFinish_current =CALCULATE(AVERAGE('_Rollup Build'[Total Build Days]), FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "5. Delivered")))
+			var bodyFinish_all = AVERAGE('_Rollup TOTAL AVG Build'[Total])
+			return IF(ISBLANK(daysFinish_current), "...", IF( daysFinish_current <= bodyFinish_all, IF(daysFinish_current< bodyFinish_all, UNICHAR(11167),UNICHAR(11166)), UNICHAR(11165)))
+		lineageTag: 667d3ab2-9301-42dc-b700-10d4cb0c9887
+
+	measure '_Diff AVG Days_Font' =
+			
+			var daysFinish_current =CALCULATE(AVERAGE('_Rollup Build'[Total Build Days]), FILTER('_Rollup Build', NOT('_Rollup Build'[Status] == "5. Delivered")))
+			var bodyFinish_all = AVERAGE('_Rollup TOTAL AVG Build'[Total])
+			return IF(ISBLANK(daysFinish_current), BLANK(), IF( daysFinish_current <= bodyFinish_all, if( daysFinish_current= bodyFinish_all, "Black", "Green"), "Red"))
+		lineageTag: fd0d9585-d542-4161-afd6-2296f58868bb
+
+	column 'Factory Build'
+		formatString: 0
+		lineageTag: e9c9610e-848b-4a0f-842a-602129b01c18
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Factory Build]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column 'Dispatched from Factory'
+		formatString: 0
+		lineageTag: 6e67d338-80c6-4044-ac6f-a4ab207e343e
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Dispatched from Factory]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column 'Arrived at Dealer'
+		formatString: 0
+		lineageTag: c181d136-0ab9-46e1-ad77-28e1dedbbc37
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Arrived at Dealer]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column 'Body Start'
+		formatString: 0
+		lineageTag: ce9fb701-0f68-458f-b72d-167b644df57d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Body Start]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column 'Days Body Finish'
+		formatString: 0
+		lineageTag: fa079233-1c8b-49e2-be06-1e50c6e3736b
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Days Body Finish]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column 'Ready for Pickup'
+		formatString: 0
+		lineageTag: db827951-5196-49c9-85cb-837ff128b162
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Ready for Pickup]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column 'Actual Drive Away'
+		formatString: 0
+		lineageTag: ad3a088f-9e01-48f7-b6b1-b2d499d9a1ef
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Actual Drive Away]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column 'Final Delivery'
+		formatString: 0
+		lineageTag: bb4eaf08-f96e-4361-b37f-2bfd0a8fc16a
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Final Delivery]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column Unit
+		lineageTag: c94bc898-81c3-4285-9115-d661acc7c575
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Unit]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Factory Start Date'
+		formatString: General Date
+		lineageTag: 7475abcb-8500-4fe0-8d5c-fb224429b9dc
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Factory Start Date]
+
+		variation Variation
+			isDefault
+			relationship: 6296c103-f5ea-43fe-aca0-dde11fa39c4f
+			defaultHierarchy: LocalDateTable_90cdd694-22ba-49b6-bb00-5be9631dd585.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		lineageTag: eff9cc0a-c2a6-4b3a-ba1d-17b11ea4ceb4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Status]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Total
+		formatString: 0
+		lineageTag: 8366f167-99dd-41b6-9282-4ffcd43ce280
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Total]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '_Rollup TOTAL AVG Build' = calculated
+		mode: import
+		source =
+				
+				CALCULATETABLE(
+				    SELECTCOLUMNS(
+				            ALL('Master Tracking')
+				        ,"Unit", 'Master Tracking'[Unit #]
+				        ,"Factory Start Date",'Master Tracking'[Factory Start Week ].[Date]
+				        ,"Status", 'Master Tracking'[Delivery Status]
+				        ,"Total",DATEDIFF('Master Tracking'[Factory Start Week ].[Date],'Master Tracking'[Actual Drive Away Pick-Up Date ].[Date],DAY)
+				        ,"Factory Build", DATEDIFF('Master Tracking'[Factory Start Week ].[Date],'Master Tracking'[Released from Factory ].[Date],DAY)
+				        ,"Dispatched from Factory", DATEDIFF('Master Tracking'[Released from Factory ].[Date],'Master Tracking'[Dispatched from Factory].[Date],DAY)
+				        ,"Arrived at Dealer", DATEDIFF('Master Tracking'[Dispatched from Factory].[Date],'Master Tracking'[Arrived at Local Dealer ].[Date],DAY)
+				      --  ,"Released to BodyShop", DATEDIFF('Master Tracking'[Arrived at Local Dealer ].[Date],'Master Tracking'[Date Released to Body Shop Vendor ].[Date],DAY)
+				        ,"Body Start", DATEDIFF('Master Tracking'[Arrived at Local Dealer ].[Date],'Master Tracking'[Actual Body Start Date].[Date],DAY)
+				        ,"Days Body Finish", DATEDIFF('Master Tracking'[Actual Body Start Date].[Date],'Master Tracking'[Actual Body Finish Date ].[Date],DAY)
+				        ,"Ready for Pickup", DATEDIFF('Master Tracking'[Actual Body Finish Date ].[Date],'Master Tracking'[Ready for Pick-Up].[Date],DAY)
+				        ,"Actual Drive Away", DATEDIFF('Master Tracking'[Ready for Pick-Up].[Date],'Master Tracking'[Actual Drive Away Pick-Up Date ].[Date],DAY)
+				        ,"Final Delivery", DATEDIFF('Master Tracking'[Actual Drive Away Pick-Up Date ].[Date],'Master Tracking'[Final Delivery Date ].[Date],DAY)
+				    ))
+
+	annotation PBI_Id = 9e21d44bf8274c7e930d5f411c0140c0
+

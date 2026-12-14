@@ -1,0 +1,51 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DataFolder", "Master Tracking"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DateTableTemplate_c1299441-bc52-4240-a650-4995c8e893af
+ref table 'Master Tracking'
+ref table LocalDateTable_8610b388-3753-4c67-9b88-13f788ec5bce
+ref table LocalDateTable_0e4cd72f-35b0-4f1d-9023-9b83357af16a
+ref table LocalDateTable_594a1b5b-f064-4aa7-88f8-f1737a144d85
+ref table LocalDateTable_57af91ff-7556-4eab-96f6-9cf6e074b152
+ref table LocalDateTable_2f695556-b8e4-44ee-8bb5-9ff8db3be9c8
+ref table LocalDateTable_c74c0515-ed8d-4af4-8b7b-01fdf2f8328f
+ref table LocalDateTable_a05aa1fd-f648-4965-a42e-018ff41c53f9
+ref table LocalDateTable_5a4af365-2430-401f-9ad1-fe9ab95d34fc
+ref table LocalDateTable_adf5ceb7-bc22-4a5b-b5d2-43cc24af0ce2
+ref table LocalDateTable_5fb0cca6-525a-47f7-bb31-3994e6f88940
+ref table LocalDateTable_528fdeaf-059b-4f0d-ab3f-4d6c2b7f2521
+ref table LocalDateTable_189a07eb-98a3-4443-a788-a891090a6c04
+ref table LocalDateTable_64d56526-53f2-48e6-a3df-3bb001a1b585
+ref table LocalDateTable_8893c849-e985-4e81-a301-a144f83ed645
+ref table 'Normal Distribution'
+ref table 'MT Calculations'
+ref table LocalDateTable_34a9023c-11f2-4ab9-9878-bfcdfce606d3
+ref table LocalDateTable_1a4e32d8-913a-4964-b4f1-42bde1f7ed1d
+ref table LocalDateTable_e4abb35f-7f4b-4709-95d3-9c7ae566bde3
+ref table LocalDateTable_1821bc62-78d4-4c97-9b07-436ce2a9cb58
+ref table '_Rollup Build'
+ref table '_Rollup TOTAL AVG Build'
+ref table LocalDateTable_b8caebad-95c9-45cb-a1b8-89605cc243ed
+ref table LocalDateTable_c5869518-918b-4ddc-9676-bf31335ce32f
+ref table Calendar_build
+ref table LocalDateTable_eae20763-3438-4d82-873e-d801b7249982
+ref table LocalDateTable_90cdd694-22ba-49b6-bb00-5be9631dd585
+ref table '_Static Rollup Build'
+ref table LocalDateTable_605387cd-5b04-4042-aabd-94132f4b14de
+ref table LocalDateTable_291ee3c6-30ce-45ea-b5d3-e02d0561be25
+ref table LocalDateTable_3f7970e0-9e78-48f1-99a2-5529b6f57c23
+ref table LocalDateTable_9f7f1f06-7927-472c-b32f-df49c3edd5d0
+
+ref cultureInfo en-US
+
