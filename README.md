@@ -34,13 +34,15 @@ See [docs/dax-measures.md](docs/dax-measures.md) for all measures and calculated
 
 1. Download or clone this repo.
 2. Put `ProductionAnalytics.xlsx` (in `data/`) in a folder, e.g. `C:\Portfolio Data`.
-3. Open `power-bi-project/Production Build Analytics.pbip` in Power BI Desktop (enable *Power BI Project (.pbip)* under Options > Preview features if needed).
+3. Open `Production Build Analytics.pbip` in Power BI Desktop (enable *Power BI Project (.pbip)* under Options > Preview features if needed).
 4. If prompted, set the **DataFolder** parameter to your folder (Home > Transform data > Edit parameters), then Refresh.
 
 ## Repo layout
 
 ```
-data/               ProductionAnalytics.xlsx (fictional demo data)
-docs/               report screenshot, DAX measures, data dictionary
-power-bi-project/   Power BI Project (PBIP) files
+data/                                          ProductionAnalytics.xlsx (fictional demo data)
+docs/                                          report screenshot, DAX measures, data dictionary
+Production Build Analytics.pbip                Power BI Project entry file
+Production Build Analytics.Report/             report pages and visuals
+Production Build Analytics.SemanticModel/      data model (tables, measures, relationships)
 ```
